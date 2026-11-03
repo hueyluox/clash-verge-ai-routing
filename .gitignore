@@ -5,3 +5,5 @@
 *.yaml
 *.yml
 !.github/workflows/*.yml
+.local/
+node_modules/

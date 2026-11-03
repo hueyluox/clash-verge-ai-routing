@@ -1,70 +1,52 @@
-# Clash Verge AI Routing
+# Clash Verge 个人分流
 
-一套面向 AI 重度用户的 Clash Verge Rev / Mihomo 分流方案。目标是让国际 AI 使用稳定的合规地区出口、国内 AI 直连，同时完整保留机场订阅原有规则。
+为 Oscar 的 AI、门店办公、开发建站和海外运营准备的 Clash Verge Rev / Mihomo 增强脚本。
 
-## 核心策略
+**推荐入口：[personal-routing.js](clash-verge/personal-routing.js)** · **[使用说明与回滚](docs/PERSONAL-ROUTING.md)**
 
-- 国际 AI：使用独立且稳定的代理策略组，避免自动切换导致出口 IP 频繁变化。
-- 国内 AI：直接连接。
-- 普通外网：使用低延迟的自动选择组。
-- 规则来源：引用 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 MRS 规则集，每 24 小时自动更新。
-- 安全边界：不修改订阅源文件，不上传订阅地址、节点、密码、Token、路由器信息或本机标识。
+2026-11-03 已在本机启用并验证：13 个规则集合加载，15 个外部端点的实际分流与响应、2 个本地直连检查通过。完整范围及 Tailscale 限制见[验收记录](docs/VALIDATION-2026-11-03.md)。
 
-```text
-国内 AI ───────────────→ DIRECT
-国际 AI ───────────────→ 稳定 AI 策略组
-普通外网 ──────────────→ 低延迟自动选择
-订阅原有规则 ──────────→ 保持不变
-```
+旧版 [ai-routing.js](clash-verge/ai-routing.js) 保留，适合只需要国内／国外 AI 分流的场景。两个脚本选一个安装。
 
-## 为什么不手写几十条域名
+## 这一版补什么
 
-AI 服务会不断增加登录、上传、CDN、WebSocket 和 API 域名。静态清单很快过期。此方案使用 Mihomo 的 `rule-provider`：
+- 国际 AI 继续使用已有 AI 组；Packy / api.fan 保留现有长响应修正。
+- 飞书、Get笔记、国内 AI 与国内网站直连。
+- Google 办公、GitHub 与开发下载、海外运营、YouTube 分成 4 个可单独选择节点的组。
+- 补充局域网、开发服务、Tailscale 直连。
+- 使用 13 个每日更新的规则集合，同时保留核心域名的静态补充。
+- 保留原订阅节点、其他规则和最终兜底；重复执行不重复添加。
 
-- `category-ai-cn.mrs`：国内 AI，直连。
-- `category-ai-chat-!cn.mrs`：国际 AI，进入 AI 策略组。
+新组默认引用已有基础组，不保证底层出口固定。AI 与运营账号需要固定出口时，应手动选择具体节点，并验证服务可用性。AdsPower 内部代理和 Windows 出口仍独立管理。
 
-Mihomo 按规则从上到下匹配，因此这两个规则集会插入订阅规则最前面，原规则仍完整保留。
+## 使用
 
-## 快速使用
+1. 打开 Clash Verge 的“订阅”，右键当前订阅 → “编辑脚本”，先保存原脚本备份。
+2. 粘贴 [personal-routing.js](clash-verge/personal-routing.js) 全部内容并保存；已有其他脚本逻辑时先合并。
+3. 保持“规则”模式，检查新增的 4 个 `OSCAR ·` 分组。
+4. 保存／激活可能触发内核重载，预留短暂重连时间；按[使用说明](docs/PERSONAL-ROUTING.md)检查实际分流。
 
-1. 阅读 [AI 执行指南](docs/AI-EXECUTION-GUIDE.md)。
-2. 在 Clash Verge Rev 中确认实际存在的策略组名称，例如 `openAI`、`🤖 AI` 或 `PROXY`。
-3. 将 [ai-routing.js](clash-verge/ai-routing.js) 作为当前订阅的扩展脚本；脚本会自动识别常见策略组名称。
-4. 激活订阅前先保存备份，并告知用户：代理内核可能重载，已有外网连接通常会在 2–10 秒内重建。
-5. 激活后运行：
+这是一份增强脚本，需要已有订阅，不是独立订阅链接。只安装在订阅扩展脚本一处，不能粘贴到 YAML 扩展配置。日常运行不需要 Node 或 Python。
+
+脚本不设置 DNS、TUN、系统代理、Wi-Fi 或路由器。私有订阅与节点凭据不属于仓库内容。
+
+## 验证
 
 ```bash
+node --check clash-verge/personal-routing.js
+node tests/test-ai-routing.js
+node tests/test-personal-routing.js
 bash scripts/audit-macos.sh
 ```
 
-预期结果是 `cv-ai-cn` 指向 `DIRECT`，`cv-ai-global` 指向 AI 策略组，并位于规则列表最前面。
+[本次验收记录](docs/VALIDATION-2026-11-03.md)区分本地校验与实际启用。审计脚本只读，兼容新版 macOS 服务模式，不输出节点凭据和订阅地址。
 
-## 推荐的策略组使用方式
+## 资料
 
-- AI 策略组：手动选择一个稳定、信誉良好的受支持地区节点。稳定性和出口 IP 信誉通常比相差几十毫秒更重要。
-- 普通外网：香港、新加坡、日本等低延迟节点可使用 `url-test`。
-- 漏网流量：建议跟随普通外网策略组，不要无理由强制走远距离美国节点。
-- 国内服务：保持 `DIRECT`。
-
-## DNS
-
-开启 TUN + Fake-IP 时，大部分应用 DNS 会被 Mihomo 接管。系统界面显示的 DNS、路由器 DNS 和 Mihomo 上游 DNS 是不同控制层，并不表示每次查询会依次请求三遍。
-
-不要为了“统一 DNS”盲目修改路由器。优先确认 Mihomo 的 DNS 劫持和规则实际生效；路由器 DNS 会影响全网设备，修改前必须说明影响。
-
-## 路由器与双重 NAT
-
-AI 网页和 API 通常不需要处理双重 NAT。桥接光猫、切换 AP 模式、修改 WAN/DNS 或 Wi-Fi 加密都可能造成全网中断，不属于本仓库的自动安装步骤。只有用户明确要求，并在操作前得到中断提醒，才应处理这些设置。
-
-## 回滚
-
-恢复扩展脚本备份并重新激活订阅即可。不要删除或覆盖原始订阅文件。
-
-## 参考
-
-- [Mihomo Rule Providers](https://wiki.metacubex.one/en/config/rule-providers/)
-- [Mihomo Routing Rules](https://wiki.metacubex.one/en/config/rules/)
-- [MetaCubeX Rules Data](https://github.com/MetaCubeX/meta-rules-dat)
-
-请遵守所在地法律法规以及相关服务的使用条款。
+- [个人版使用说明与回滚](docs/PERSONAL-ROUTING.md)
+- [旧 AI 版执行指南](docs/AI-EXECUTION-GUIDE.md)
+- [Clash Verge Rev：自定义脚本](https://www.clashverge.dev/guide/script.html)
+- [Clash Verge Rev：扩展顺序](https://www.clashverge.dev/guide/extend.html)
+- [Mihomo 路由规则](https://wiki.metacubex.one/config/rules/)
+- [Mihomo 规则集合](https://wiki.metacubex.one/config/rule-providers/)
+- [MetaCubeX 规则数据](https://github.com/MetaCubeX/meta-rules-dat)
