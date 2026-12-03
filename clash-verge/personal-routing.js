@@ -1,4 +1,4 @@
-// Oscar 的 Clash Verge Rev 个人分流增强脚本，2026-11-03。
+// Oscar 的 Clash Verge Rev 个人分流增强脚本，2026-12-03。
 // 安装位置：订阅 → 当前订阅右键 → 编辑脚本。
 // 只增加策略组与分流；订阅节点、DNS、TUN、端口、原始兜底均由原配置管理。
 
@@ -132,9 +132,12 @@ function main(config, profileName) {
   // 核心域名同时保留静态规则；首次远程规则尚未下载时仍有基本覆盖。
   domains(["openai.com", "chatgpt.com", "oaistatic.com", "oaiusercontent.com", "anthropic.com", "claude.ai", "claude.com", "grok.com", "x.ai"], ai);
   domains(["gemini.google.com", "aistudio.google.com", "ai.google.dev", "notebooklm.google.com", "notebooklm.google", "generativelanguage.googleapis.com", "aida.googleapis.com", "client6.google.com"], ai);
+  domains(["antigravity.google", "antigravity.googleapis.com", "antigravity-pa.googleapis.com", "antigravity-unleash.goog", "aicode.googleapis.com", "daily-cloudcode-pa.googleapis.com", "cloudcode-pa.googleapis.com"], ai);
   // 沿用现有订阅的验证入口，避免挑战页面和 AI 主站分到不同线路。
   exact(["challenges.cloudflare.com", "client-api.arkoselabs.com"], ai);
   domains(["feishu.cn", "feishucdn.com", "biji.com", "deepseek.com", "doubao.com", "kimi.com", "moonshot.cn", "amap.com"], "DIRECT");
+  // 苹果国内与抖音/字节国内常用域名（oscar-cn 已覆盖，静态兜底保证未拉完远程规则集前也直连）。
+  domains(["icloud.com.cn", "apple.com.cn", "amemv.com", "douyin.com", "douyinpic.com", "douyincdn.com", "douyinvod.com", "douyinstatic.com", "bytedance.com", "byteimg.com"], "DIRECT");
 
   // YouTube 和 Gemini 均需先于 Google 的通用规则。
   domains(["youtube.com", "youtu.be", "ytimg.com", "googlevideo.com", "youtube-nocookie.com"], targets.media);
