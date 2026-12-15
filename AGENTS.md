@@ -7,7 +7,9 @@ This repository is designed to be executed by an AI assistant on a user's own ma
 1. Read `README.md` and `docs/AI-EXECUTION-GUIDE.md` completely before changing anything.
 2. Start with read-only inspection. Identify the active Clash Verge profile, its referenced enhancement script, the current proxy-group names, and the Mihomo controller socket.
 3. Never print, upload, commit, or disclose subscription URLs, proxy credentials, controller secrets, router tokens, SSIDs, public IPs, or device identifiers.
-4. Never edit the downloaded subscription YAML directly. Modify only a recoverable enhancement script linked to the active profile.
+4. Never edit a downloaded remote subscription YAML directly.
+   - In **single-profile JS enhancement mode** (`clash-verge/*.js`), modify only a recoverable enhancement script linked to the active profile.
+   - In **unified local-profile mode** (`scripts/build-unified-profile.py` + `scripts/deploy-unified-macos.py`), manage ONLY the dedicated local profile (`OscarUnified`) and its required Clash Verge runtime files via transactional snapshots, mandatory isolated sandbox verification (`scripts/verify-unified-sandbox.py`), post-activation live verification, and automatic rollback on failure — never mutate or wipe unrelated subscriptions or global overrides.
 5. Create a timestamped backup before editing. Preserve all existing user logic unless it conflicts with the requested AI routing rules.
 6. Adapt policy names to groups that actually exist. Do not invent a policy name and activate a configuration that references it.
 7. Validate JavaScript syntax and confirm both remote rule-set URLs are reachable before activation.

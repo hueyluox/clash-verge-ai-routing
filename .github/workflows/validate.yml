@@ -16,8 +16,14 @@ jobs:
         run: node --check clash-verge/ai-routing.js
       - name: Run routing tests
         run: node tests/test-ai-routing.js
-      - name: Check shell syntax
-        run: bash -n scripts/audit-macos.sh
+      - name: Check shell syntax & jq availability
+        run: |
+          command -v jq
+          bash -n scripts/audit-macos.sh
+      - name: Run unified profile, rollback & audit-macos.sh runtime tests
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 tests/test-unified-profile.py
       - name: Verify rule-set endpoints
         run: |
           curl --fail --location --silent --show-error --output /dev/null \
